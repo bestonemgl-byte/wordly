@@ -1,1 +1,31 @@
 
+name: Build Wordly APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Generate Android files if missing
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --no-overwrite --platforms=android --project-name wordly .
+          fi
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordly-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
